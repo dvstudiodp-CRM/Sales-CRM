@@ -1,0 +1,5 @@
+{
+  "name": "Gemini CRM",
+  "description": "A modern, AI-powered Customer Relationship Management (CRM) dashboard built with React and Tailwind CSS. Manage contacts, track deals through a Kanban board, and leverage Gemini for intelligent insights.",
+  "requestFramePermissions": []
+}
