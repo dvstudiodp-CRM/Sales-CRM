@@ -8,12 +8,13 @@ export enum DealStage {
   Lost = "Lost",
 }
 
-export interface Contact {
+export interface Client {
   id: string;
   name: string;
   email: string;
   company: string;
   phone: string;
+  source: string;
   createdAt: number;
 }
 
@@ -37,7 +38,8 @@ export interface ActivityLog {
 export enum Page {
     Dashboard = 'Dashboard',
     Deals = 'Deals',
-    Contacts = 'Contacts',
+    Clients = 'Clients',
+    Tasks = 'Tasks',
 }
 
 // New types for future expansion

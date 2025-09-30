@@ -13,11 +13,11 @@ import {
     orderBy,
     Timestamp
 } from 'firebase/firestore';
-import type { Contact, Deal, ActivityLog } from '../types';
+import type { Client, Deal, ActivityLog, Employee, Task } from '../types';
 
 // --- Collection References ---
 // Establishes typed references to the Firestore collections.
-const contactsCollection = collection(firestore, 'contacts');
+const clientsCollection = collection(firestore, 'clients');
 const dealsCollection = collection(firestore, 'deals');
 const activityLogsCollection = collection(firestore, 'activityLogs');
 // Collections for future use based on user request
@@ -31,33 +31,33 @@ const docsToData = <T>(snapshot: any): T[] => {
     return snapshot.docs.map((doc: any) => ({ id: doc.id, ...doc.data() })) as T[];
 };
 
-// --- Contacts API ---
-export const getContacts = async (): Promise<Contact[]> => {
-    const q = query(contactsCollection, orderBy('createdAt', 'desc'));
+// --- Clients API ---
+export const getClients = async (): Promise<Client[]> => {
+    const q = query(clientsCollection, orderBy('createdAt', 'desc'));
     const snapshot = await getDocs(q);
-    return docsToData<Contact>(snapshot);
+    return docsToData<Client>(snapshot);
 };
 
-export const addContact = async (contactData: Omit<Contact, 'id'>): Promise<Contact> => {
-    const docRef = await addDoc(contactsCollection, contactData);
-    return { id: docRef.id, ...contactData };
+export const addClient = async (clientData: Omit<Client, 'id'>): Promise<Client> => {
+    const docRef = await addDoc(clientsCollection, clientData);
+    return { id: docRef.id, ...clientData };
 };
 
-export const updateContact = async (contact: Contact): Promise<void> => {
-    const { id, ...data } = contact;
-    const docRef = doc(firestore, 'contacts', id);
+export const updateClient = async (client: Client): Promise<void> => {
+    const { id, ...data } = client;
+    const docRef = doc(firestore, 'clients', id);
     await updateDoc(docRef, data);
 };
 
-export const deleteContactAndAssociatedDeals = async (contactId: string): Promise<void> => {
+export const deleteClientAndAssociatedDeals = async (clientId: string): Promise<void> => {
     const batch = writeBatch(firestore);
 
-    // Reference to the contact to be deleted
-    const contactRef = doc(firestore, 'contacts', contactId);
-    batch.delete(contactRef);
+    // Reference to the client to be deleted
+    const clientRef = doc(firestore, 'clients', clientId);
+    batch.delete(clientRef);
 
-    // Query for all deals associated with the contact
-    const dealsQuery = query(dealsCollection, where("contactId", "==", contactId));
+    // Query for all deals associated with the client
+    const dealsQuery = query(dealsCollection, where("contactId", "==", clientId));
     const dealsSnapshot = await getDocs(dealsQuery);
     
     // Add each associated deal deletion to the batch
@@ -108,4 +108,35 @@ export const addActivity = async (description: string): Promise<ActivityLog> => 
     };
     const docRef = await addDoc(activityLogsCollection, newActivity);
     return { id: docRef.id, ...newActivity };
+};
+
+// --- Employees API ---
+// Note: This implementation assumes employees are pre-populated in Firestore.
+// There is currently no UI for adding/managing employees.
+export const getEmployees = async (): Promise<Employee[]> => {
+    const snapshot = await getDocs(employeesCollection);
+    return docsToData<Employee>(snapshot);
+};
+
+// --- Tasks API ---
+export const getTasks = async (): Promise<Task[]> => {
+    const q = query(tasksCollection, orderBy('createdAt', 'desc'));
+    const snapshot = await getDocs(q);
+    return docsToData<Task>(snapshot);
+};
+
+export const addTask = async (taskData: Omit<Task, 'id'>): Promise<Task> => {
+    const docRef = await addDoc(tasksCollection, taskData);
+    return { id: docRef.id, ...taskData };
+};
+
+export const updateTask = async (task: Task): Promise<void> => {
+    const { id, ...data } = task;
+    const docRef = doc(firestore, 'tasks', id);
+    await updateDoc(docRef, data);
+};
+
+export const deleteTask = async (id: string): Promise<void> => {
+    const docRef = doc(firestore, 'tasks', id);
+    await deleteDoc(docRef);
 };

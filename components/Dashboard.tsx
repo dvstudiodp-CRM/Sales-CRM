@@ -1,11 +1,11 @@
 
 import React from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
-import { Contact, Deal, ActivityLog, DealStage } from '../types';
-import { BriefcaseIcon, ContactsIcon, DollarSignIcon } from './Icons';
+import { Client, Deal, ActivityLog, DealStage } from '../types';
+import { BriefcaseIcon, ClientsIcon, DollarSignIcon } from './Icons';
 
 interface DashboardProps {
-  contacts: Contact[];
+  clients: Client[];
   deals: Deal[];
   activities: ActivityLog[];
 }
@@ -22,7 +22,7 @@ const StatCard: React.FC<{ icon: React.ReactNode; title: string; value: string; 
   </div>
 );
 
-const Dashboard: React.FC<DashboardProps> = ({ contacts, deals, activities }) => {
+const Dashboard: React.FC<DashboardProps> = ({ clients, deals, activities }) => {
   const totalDealValue = deals.reduce((sum, deal) => deal.stage === 'Won' ? sum + deal.value : sum, 0);
 
   const dealStageData = Object.values(DealStage).map(stage => ({
@@ -35,7 +35,7 @@ const Dashboard: React.FC<DashboardProps> = ({ contacts, deals, activities }) =>
       <h1 className="text-4xl font-extrabold text-white tracking-tight">Dashboard</h1>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <StatCard icon={<ContactsIcon className="w-6 h-6 text-white"/>} title="Total Contacts" value={String(contacts.length)} />
+        <StatCard icon={<ClientsIcon className="w-6 h-6 text-white"/>} title="Total Clients" value={String(clients.length)} />
         <StatCard icon={<BriefcaseIcon className="w-6 h-6 text-white"/>} title="Active Deals" value={String(deals.filter(d => d.stage !== 'Won' && d.stage !== 'Lost').length)} />
         <StatCard icon={<DollarSignIcon className="w-6 h-6 text-white"/>} title="Total Revenue (Won)" value={`$${totalDealValue.toLocaleString()}`} />
       </div>

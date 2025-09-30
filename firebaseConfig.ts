@@ -1,17 +1,17 @@
 
 import { initializeApp } from "firebase/app";
 import { getFirestore } from "firebase/firestore";
+import { getAuth } from "firebase/auth";
 
-// TODO: Replace with your actual Firebase project configuration
-// You can get this from the Firebase Console:
-// Project settings > General > Your apps > Web app > Firebase SDK snippet > Config
+// Your web app's Firebase configuration
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT_ID.appspot.com",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyAa4v-qT8cm20RLPa9yNMJH56wg_FmhvVk",
+  authDomain: "crm-gemini-4e7a7.firebaseapp.com",
+  projectId: "crm-gemini-4e7a7",
+  storageBucket: "crm-gemini-4e7a7.firebasestorage.app",
+  messagingSenderId: "343900780131",
+  appId: "1:343900780131:web:02feb265b4a60703b56a56",
+  measurementId: "G-PPG3LN175T"
 };
 
 // Initialize Firebase
@@ -19,3 +19,6 @@ const app = initializeApp(firebaseConfig);
 
 // Initialize Cloud Firestore and get a reference to the service
 export const firestore = getFirestore(app);
+
+// Initialize Firebase Authentication and get a reference to the service
+export const auth = getAuth(app);

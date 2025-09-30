@@ -1,6 +1,6 @@
 
 import { GoogleGenAI } from "@google/genai";
-import { Deal, Contact } from '../types';
+import { Deal, Client } from '../types';
 
 if (!process.env.API_KEY) {
     console.warn("API_KEY environment variable not set. Gemini features will be disabled.");
@@ -8,12 +8,12 @@ if (!process.env.API_KEY) {
 
 const ai = new GoogleGenAI({ apiKey: process.env.API_KEY || "" });
 
-export const generateDealSummary = async (deal: Deal, contact: Contact | undefined): Promise<string> => {
+export const generateDealSummary = async (deal: Deal, client: Client | undefined): Promise<string> => {
     if (!process.env.API_KEY) {
         return "Error: API key is not configured. Please set the API_KEY environment variable.";
     }
-    if (!deal || !contact) {
-        return "Error: Missing deal or contact information.";
+    if (!deal || !client) {
+        return "Error: Missing deal or client information.";
     }
 
     const prompt = `
@@ -26,9 +26,9 @@ export const generateDealSummary = async (deal: Deal, contact: Contact | undefin
         - Value: $${deal.value.toLocaleString()}
         - Stage: ${deal.stage}
         - Expected Close Date: ${deal.closeDate}
-        - Contact Name: ${contact.name}
-        - Contact Company: ${contact.company}
-        - Contact Email: ${contact.email}
+        - Client Name: ${client.name}
+        - Client Company: ${client.company}
+        - Client Email: ${client.email}
         - Notes: ${deal.notes || "No notes provided."}
 
         Generate the summary below:

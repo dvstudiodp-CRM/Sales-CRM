@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
-import { Contact } from '../types';
+// Fix: Use Client as Contact to resolve the type error, as Client has the expected shape.
+import { Client as Contact } from '../types';
 import { PlusIcon, EditIcon, TrashIcon } from './Icons';
 import Modal from './Modal';
 
@@ -20,7 +21,9 @@ const ContactForm: React.FC<{
     name: '',
     email: '',
     company: '',
-    phone: ''
+    phone: '',
+    // Fix: Add 'source' to match the Client type.
+    source: '',
   });
 
   useEffect(() => {
@@ -30,6 +33,8 @@ const ContactForm: React.FC<{
         email: initialData.email,
         company: initialData.company,
         phone: initialData.phone,
+        // Fix: Set 'source' from initialData.
+        source: initialData.source || '',
       });
     }
   }, [initialData]);
@@ -47,21 +52,29 @@ const ContactForm: React.FC<{
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <div>
-        <label htmlFor="name" className="block text-sm font-medium text-slate-300 mb-1">Name</label>
-        <input type="text" name="name" id="name" value={formData.name} onChange={handleChange} required className="w-full bg-slate-700 border border-slate-600 rounded-md p-2 text-white focus:ring-2 focus:ring-brand-primary focus:border-brand-primary outline-none" />
+      {/* Fix: Use a grid layout consistent with ClientsPage.tsx */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label htmlFor="name" className="block text-sm font-medium text-slate-300 mb-1">Name</label>
+          <input type="text" name="name" id="name" value={formData.name} onChange={handleChange} required className="w-full bg-slate-700 border border-slate-600 rounded-md p-2 text-white focus:ring-2 focus:ring-brand-primary focus:border-brand-primary outline-none" />
+        </div>
+        <div>
+          <label htmlFor="email" className="block text-sm font-medium text-slate-300 mb-1">Email</label>
+          <input type="email" name="email" id="email" value={formData.email} onChange={handleChange} required className="w-full bg-slate-700 border border-slate-600 rounded-md p-2 text-white focus:ring-2 focus:ring-brand-primary focus:border-brand-primary outline-none" />
+        </div>
+        <div>
+          <label htmlFor="company" className="block text-sm font-medium text-slate-300 mb-1">Company</label>
+          <input type="text" name="company" id="company" value={formData.company} onChange={handleChange} required className="w-full bg-slate-700 border border-slate-600 rounded-md p-2 text-white focus:ring-2 focus:ring-brand-primary focus:border-brand-primary outline-none" />
+        </div>
+        <div>
+          <label htmlFor="phone" className="block text-sm font-medium text-slate-300 mb-1">Phone</label>
+          <input type="tel" name="phone" id="phone" value={formData.phone} onChange={handleChange} className="w-full bg-slate-700 border border-slate-600 rounded-md p-2 text-white focus:ring-2 focus:ring-brand-primary focus:border-brand-primary outline-none" />
+        </div>
       </div>
+      {/* Fix: Add source input field to the form. */}
       <div>
-        <label htmlFor="email" className="block text-sm font-medium text-slate-300 mb-1">Email</label>
-        <input type="email" name="email" id="email" value={formData.email} onChange={handleChange} required className="w-full bg-slate-700 border border-slate-600 rounded-md p-2 text-white focus:ring-2 focus:ring-brand-primary focus:border-brand-primary outline-none" />
-      </div>
-      <div>
-        <label htmlFor="company" className="block text-sm font-medium text-slate-300 mb-1">Company</label>
-        <input type="text" name="company" id="company" value={formData.company} onChange={handleChange} required className="w-full bg-slate-700 border border-slate-600 rounded-md p-2 text-white focus:ring-2 focus:ring-brand-primary focus:border-brand-primary outline-none" />
-      </div>
-      <div>
-        <label htmlFor="phone" className="block text-sm font-medium text-slate-300 mb-1">Phone</label>
-        <input type="tel" name="phone" id="phone" value={formData.phone} onChange={handleChange} className="w-full bg-slate-700 border border-slate-600 rounded-md p-2 text-white focus:ring-2 focus:ring-brand-primary focus:border-brand-primary outline-none" />
+        <label htmlFor="source" className="block text-sm font-medium text-slate-300 mb-1">Source</label>
+        <input type="text" name="source" id="source" value={formData.source} onChange={handleChange} placeholder="e.g. Website, Referral" className="w-full bg-slate-700 border border-slate-600 rounded-md p-2 text-white focus:ring-2 focus:ring-brand-primary focus:border-brand-primary outline-none" />
       </div>
       <div className="flex justify-end space-x-3 pt-4">
         <button type="button" onClick={onClose} className="px-4 py-2 rounded-md bg-slate-600 hover:bg-slate-500 text-white font-semibold transition-colors">Cancel</button>
@@ -121,6 +134,8 @@ const ContactsPage: React.FC<ContactsPageProps> = ({ contacts, addContact, updat
                 <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Name</th>
                 <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Email</th>
                 <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Company</th>
+                {/* Fix: Add Source column to table header. */}
+                <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Source</th>
                 <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-slate-400 uppercase tracking-wider">Phone</th>
                 <th scope="col" className="relative px-6 py-3"><span className="sr-only">Actions</span></th>
               </tr>
@@ -131,6 +146,8 @@ const ContactsPage: React.FC<ContactsPageProps> = ({ contacts, addContact, updat
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-white">{contact.name}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-300">{contact.email}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-300">{contact.company}</td>
+                  {/* Fix: Add source data cell to table row. */}
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-300">{contact.source}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-300">{contact.phone}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium space-x-2">
                     <button onClick={() => handleEditClick(contact)} className="p-2 text-slate-400 hover:text-brand-primary transition-colors rounded-full hover:bg-slate-700">
@@ -144,7 +161,8 @@ const ContactsPage: React.FC<ContactsPageProps> = ({ contacts, addContact, updat
               ))}
                {contacts.length === 0 && (
                 <tr>
-                    <td colSpan={5} className="text-center py-10 text-slate-400">No contacts found.</td>
+                    {/* Fix: Update colSpan to account for the new column. */}
+                    <td colSpan={6} className="text-center py-10 text-slate-400">No contacts found.</td>
                 </tr>
                )}
             </tbody>

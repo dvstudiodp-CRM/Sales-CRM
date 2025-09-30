@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
-import { Deal, Contact, DealStage } from '../types';
+import { Deal, Client, DealStage } from '../types';
 import Modal from './Modal';
 import { PlusIcon, EditIcon, TrashIcon, SparklesIcon, DollarSignIcon } from './Icons';
 import { generateDealSummary } from '../services/geminiService';
@@ -16,7 +16,7 @@ const STAGE_COLORS: Record<DealStage, string> = {
 
 interface DealsBoardProps {
   deals: Deal[];
-  contacts: Contact[];
+  clients: Client[];
   addDeal: (deal: Omit<Deal, 'id' | 'createdAt'>) => void;
   updateDeal: (deal: Deal) => void;
   deleteDeal: (id: string) => void;
@@ -25,9 +25,9 @@ interface DealsBoardProps {
 const DealForm: React.FC<{
   onSubmit: (deal: Omit<Deal, 'id' | 'createdAt'>) => void;
   onClose: () => void;
-  contacts: Contact[];
+  clients: Client[];
   initialData?: Deal | null;
-}> = ({ onSubmit, onClose, contacts, initialData }) => {
+}> = ({ onSubmit, onClose, clients, initialData }) => {
   const [formData, setFormData] = useState({
     name: '',
     contactId: '',
@@ -50,10 +50,10 @@ const DealForm: React.FC<{
         closeDate: initialData.closeDate,
         notes: initialData.notes || '',
       });
-    } else if (contacts.length > 0) {
-        setFormData(prev => ({ ...prev, contactId: contacts[0].id }));
+    } else if (clients.length > 0) {
+        setFormData(prev => ({ ...prev, contactId: clients[0].id }));
     }
-  }, [initialData, contacts]);
+  }, [initialData, clients]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
@@ -63,7 +63,7 @@ const DealForm: React.FC<{
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.contactId) {
-        alert("Please select a contact.");
+        alert("Please select a client.");
         return;
     }
     onSubmit(formData);
@@ -74,8 +74,9 @@ const DealForm: React.FC<{
     if (!initialData) return;
     setIsGenerating(true);
     setSummary('');
-    const contact = contacts.find(c => c.id === initialData.contactId);
-    const result = await generateDealSummary(initialData, contact);
+    const client = clients.find(c => c.id === initialData.contactId);
+    // @ts-ignore
+    const result = await generateDealSummary(initialData, client);
     setSummary(result);
     setIsGenerating(false);
   };
@@ -88,10 +89,10 @@ const DealForm: React.FC<{
           <input type="text" name="name" id="name" value={formData.name} onChange={handleChange} required className="w-full bg-slate-700 border border-slate-600 rounded-md p-2 text-white focus:ring-2 focus:ring-brand-primary focus:border-brand-primary outline-none" />
         </div>
         <div>
-          <label htmlFor="contactId" className="block text-sm font-medium text-slate-300 mb-1">Contact</label>
+          <label htmlFor="contactId" className="block text-sm font-medium text-slate-300 mb-1">Client</label>
           <select name="contactId" id="contactId" value={formData.contactId} onChange={handleChange} required className="w-full bg-slate-700 border border-slate-600 rounded-md p-2 text-white focus:ring-2 focus:ring-brand-primary focus:border-brand-primary outline-none">
-            <option value="" disabled>Select a contact</option>
-            {contacts.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+            <option value="" disabled>Select a client</option>
+            {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         </div>
         <div>
@@ -140,7 +141,7 @@ const DealForm: React.FC<{
   );
 };
 
-const DealCard: React.FC<{ deal: Deal; contactName: string; onEdit: () => void; onDelete: () => void }> = ({ deal, contactName, onEdit, onDelete }) => (
+const DealCard: React.FC<{ deal: Deal; clientName: string; onEdit: () => void; onDelete: () => void }> = ({ deal, clientName, onEdit, onDelete }) => (
   <div className="bg-slate-800 p-4 rounded-lg border border-slate-700 shadow-md mb-3 cursor-grab hover:shadow-lg hover:border-brand-primary transition-all duration-200">
     <div className={`w-full h-1 rounded-t-lg ${STAGE_COLORS[deal.stage]}`}></div>
     <div className="pt-3">
@@ -151,7 +152,7 @@ const DealCard: React.FC<{ deal: Deal; contactName: string; onEdit: () => void; 
                 <button onClick={onDelete} className="p-1 text-slate-400 hover:text-red-500 transition-colors rounded-full hover:bg-slate-700"><TrashIcon className="w-4 h-4"/></button>
             </div>
         </div>
-        <p className="text-sm text-slate-400 mb-2">{contactName}</p>
+        <p className="text-sm text-slate-400 mb-2">{clientName}</p>
         <div className="flex items-center text-sm text-green-400">
             <DollarSignIcon className="w-4 h-4 mr-1"/>
             <span>{deal.value.toLocaleString()}</span>
@@ -161,7 +162,7 @@ const DealCard: React.FC<{ deal: Deal; contactName: string; onEdit: () => void; 
 );
 
 
-const DealsBoard: React.FC<DealsBoardProps> = ({ deals, contacts, addDeal, updateDeal, deleteDeal }) => {
+const DealsBoard: React.FC<DealsBoardProps> = ({ deals, clients, addDeal, updateDeal, deleteDeal }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingDeal, setEditingDeal] = useState<Deal | null>(null);
 
@@ -240,7 +241,7 @@ const DealsBoard: React.FC<DealsBoardProps> = ({ deals, contacts, addDeal, updat
                 <div key={deal.id} draggable onDragStart={(e) => handleDragStart(e, deal.id)}>
                    <DealCard 
                       deal={deal}
-                      contactName={contacts.find(c => c.id === deal.contactId)?.name || 'Unknown Contact'}
+                      clientName={clients.find(c => c.id === deal.contactId)?.name || 'Unknown Client'}
                       onEdit={() => handleEditClick(deal)}
                       onDelete={() => deleteDeal(deal.id)}
                    />
@@ -255,7 +256,7 @@ const DealsBoard: React.FC<DealsBoardProps> = ({ deals, contacts, addDeal, updat
         <DealForm 
           onSubmit={handleFormSubmit}
           onClose={closeModal}
-          contacts={contacts}
+          clients={clients}
           initialData={editingDeal}
         />
       </Modal>
