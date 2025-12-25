@@ -5,13 +5,13 @@ import { getAuth } from "firebase/auth";
 
 // Your web app's Firebase configuration
 const firebaseConfig = {
-  apiKey: "AIzaSyAa4v-qT8cm20RLPa9yNMJH56wg_FmhvVk",
-  authDomain: "crm-gemini-4e7a7.firebaseapp.com",
-  projectId: "crm-gemini-4e7a7",
-  storageBucket: "crm-gemini-4e7a7.firebasestorage.app",
-  messagingSenderId: "343900780131",
-  appId: "1:343900780131:web:02feb265b4a60703b56a56",
-  measurementId: "G-PPG3LN175T"
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID
 };
 
 // Initialize Firebase
