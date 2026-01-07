@@ -33,14 +33,19 @@ const AuthPage: React.FC = () => {
                     errorMessage = 'Please enter a valid email address.';
                     break;
                 case 'auth/user-not-found':
+                    errorMessage = 'Account not found. Please check your email or sign up.';
+                    break;
                 case 'auth/wrong-password':
-                     errorMessage = 'Invalid credentials. Please check your email and password.';
+                    errorMessage = 'Invalid password. Please try again.';
                     break;
                 case 'auth/email-already-in-use':
                     errorMessage = 'An account with this email already exists. Please sign in.';
                     break;
                 case 'auth/weak-password':
                     errorMessage = 'The password must be at least 6 characters long.';
+                    break;
+                case 'auth/invalid-credential':
+                    errorMessage = 'Invalid credentials. Please try again.';
                     break;
                 default:
                     errorMessage = 'An unexpected error occurred. Please try again.';
